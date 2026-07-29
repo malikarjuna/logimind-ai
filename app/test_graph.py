@@ -1,42 +1,56 @@
-from app.graph import graph
+from app.langgraph_workflow import build_logistics_graph
+from app.state import LogisticsState
 
 
-def run_test(question):
+# Build the LangGraph workflow
+logistics_graph = build_logistics_graph()
+
+
+def run_test(user_input: str):
+
+    initial_state: LogisticsState = {
+        "user_input": user_input
+    }
+
+    final_state = logistics_graph.invoke(
+        initial_state
+    )
 
     print("\n" + "=" * 60)
     print("USER")
     print("=" * 60)
 
-    print(question)
+    print(user_input)
 
-    initial_state = {
-        "user_input": question
-    }
-
-    final_state = graph.invoke(initial_state)
-
-    print("\nFINAL STATE")
+    print("\n" + "=" * 60)
+    print("FINAL STATE")
     print("=" * 60)
 
-    print("Intent         :", final_state.get("intent"))
-    print("Selected Agent :", final_state.get("selected_agent"))
-    print("Agent Response :", final_state.get("agent_response"))
+    print(
+        f"Intent         : "
+        f"{final_state.get('intent')}"
+    )
+
+    print(
+        f"Selected Agent : "
+        f"{final_state.get('selected_agent')}"
+    )
+
+    print(
+        f"Agent Response : "
+        f"{final_state.get('agent_response')}"
+    )
 
 
 if __name__ == "__main__":
 
-    run_test(
-        "Where is AWB123?"
-    )
+    test_questions = [
+        "Where is AWB123?",
+        "Why is AWB123 delayed?",
+        "Send a message to the customer about the delay",
+        "What is the weather today?",
+    ]
 
-    run_test(
-        "Why is AWB123 delayed?"
-    )
+    for question in test_questions:
 
-    run_test(
-        "Send a message to the customer about the delay"
-    )
-
-    run_test(
-        "What is the weather today?"
-    )
+        run_test(question)
