@@ -1,31 +1,11 @@
-import re
-
 from langchain_core.prompts import ChatPromptTemplate
 
 from app.state import LogisticsState
-from app.tools.tracking_tool import track_shipment
 from app.llm import llm
 
 
 # --------------------------------------------------
-# Extract AWB number
-# --------------------------------------------------
-
-def extract_awb_number(user_input: str):
-
-    match = re.search(
-        r"\bAWB\d+\b",
-        user_input.upper()
-    )
-
-    if match:
-        return match.group(0)
-
-    return None
-
-
-# --------------------------------------------------
-# Prompt for response generation
+# Prompt
 # --------------------------------------------------
 
 shipment_prompt = ChatPromptTemplate.from_messages(
@@ -35,27 +15,30 @@ shipment_prompt = ChatPromptTemplate.from_messages(
             """
 You are a logistics shipment tracking assistant.
 
-Answer the user's question using ONLY the shipment
-information provided in the context.
+Answer ONLY using the shipment information
+provided in the context.
 
 Do not invent:
-- shipment locations
+
+- shipment status
+- locations
 - delivery dates
-- shipment statuses
 - tracking events
 
-If the information is not available, clearly say so.
+If information is unavailable,
+clearly say so.
 
-Keep the answer concise and professional.
+Keep your response concise,
+professional and helpful.
 """,
         ),
         (
             "human",
             """
-User question:
+User Question:
 {user_input}
 
-Shipment information:
+Shipment Information:
 {shipment_data}
 """,
         ),
@@ -73,45 +56,34 @@ def shipment_agent(
 
     user_input = state["user_input"]
 
-    # Step 1: Extract AWB number
-    awb_number = extract_awb_number(
-        user_input
+    shipment_data = state.get(
+        "shipment_data"
     )
 
-    if not awb_number:
+    if shipment_data is None:
 
-        response = (
-            "I could not find an AWB number in your request. "
-            "Please provide your AWB number, for example AWB123."
-        )
+        awb = state.get("awb_number")
+
+        if awb:
+
+            response = (
+                f"I could not find any shipment "
+                f"information for {awb}."
+            )
+
+        else:
+
+            response = (
+                "I could not find an AWB number "
+                "in your request. Please provide "
+                "your AWB number, for example AWB123."
+            )
 
         return {
             **state,
             "agent_response": response,
         }
 
-    # Step 2: Call tracking tool
-    tracking_result = track_shipment(
-        awb_number
-    )
-
-    # Step 3: Shipment not found
-    if not tracking_result["found"]:
-
-        response = (
-            f"I could not find any shipment information "
-            f"for {awb_number}."
-        )
-
-        return {
-            **state,
-            "agent_response": response,
-        }
-
-    # Step 4: Get shipment data
-    shipment_data = tracking_result["shipment"]
-
-    # Step 5: Create LLM prompt
     prompt = shipment_prompt.invoke(
         {
             "user_input": user_input,
@@ -119,12 +91,10 @@ def shipment_agent(
         }
     )
 
-    # Step 6: Ask LLM to generate response
     llm_response = llm.invoke(
         prompt
     )
 
-    # Step 7: Return final response
     return {
         **state,
         "agent_response": llm_response.content,

@@ -1,31 +1,33 @@
+from app.nodes.preprocessor import preprocessor
+from app.nodes.context_loader import context_loader
 from app.agents.exception_agent import exception_agent
 
 
-def test_exception(user_question):
+questions = [
+    "Why is AWB456 delayed?",
+    "Why is AWB123 delayed?",
+    "Why is AWB999 delayed?",
+    "Why is my shipment delayed?",
+]
 
-    state = {
-        "user_input": user_question
-    }
 
-    result = exception_agent(state)
+for question in questions:
 
     print("\n" + "=" * 60)
     print("USER QUESTION")
     print("=" * 60)
-    print(user_question)
+    print(question)
+
+    state = {
+        "user_input": question
+    }
+
+    # Simulate workflow
+    state = preprocessor(state)
+    state = context_loader(state)
+    state = exception_agent(state)
 
     print("\n" + "=" * 60)
     print("AGENT RESPONSE")
     print("=" * 60)
-    print(result["agent_response"])
-
-
-if __name__ == "__main__":
-
-    test_exception("Why is AWB456 delayed?")
-
-    test_exception("Why is AWB123 delayed?")
-
-    test_exception("Why is AWB999 delayed?")
-
-    test_exception("Why is my shipment delayed?")
+    print(state["agent_response"])

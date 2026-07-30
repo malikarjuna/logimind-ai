@@ -1,67 +1,104 @@
-import re
+from langchain_core.prompts import ChatPromptTemplate
 
 from app.state import LogisticsState
-from app.tools.exception_tool import investigate_exception
+from app.llm import llm
 
 
-def extract_awb_number(user_input: str):
+# --------------------------------------------------
+# Prompt
+# --------------------------------------------------
 
-    match = re.search(r"\bAWB\d+\b", user_input.upper())
+exception_prompt = ChatPromptTemplate.from_messages(
+    [
+        (
+            "system",
+            """
+You are a logistics exception investigation assistant.
 
-    if match:
-        return match.group(0)
+Answer ONLY using the exception information provided.
 
-    return None
+Do not invent reasons, delays, actions, or shipment events.
+
+If exception information is unavailable,
+clearly say so.
+
+Keep the answer professional and concise.
+""",
+        ),
+        (
+            "human",
+            """
+User Question:
+{user_input}
+
+Exception Information:
+{exception_data}
+""",
+        ),
+    ]
+)
 
 
-def exception_agent(state: LogisticsState) -> LogisticsState:
+# --------------------------------------------------
+# Exception Agent
+# --------------------------------------------------
+
+def exception_agent(
+    state: LogisticsState,
+) -> LogisticsState:
 
     user_input = state["user_input"]
 
-    # Step 1: Extract AWB number
-    awb_number = extract_awb_number(user_input)
+    exception_data = state.get(
+        "exception_data"
+    )
 
-    # Step 2: Check if AWB number exists
+    awb_number = state.get(
+        "awb_number"
+    )
+
+    # -----------------------------
+    # No AWB
+    # -----------------------------
+
     if not awb_number:
-        response = (
-            "I could not find an AWB number in your request. "
-            "Please provide your AWB number, for example AWB456."
-        )
 
         return {
             **state,
-            "agent_response": response,
+            "agent_response":
+                "Please provide the shipment AWB number "
+                "so I can investigate the delay.",
         }
 
-    # Step 3: Call Exception Tool
-    result = investigate_exception(awb_number)
+    # -----------------------------
+    # No exception found
+    # -----------------------------
 
-    # Step 4: Handle no exception information
-    if not result["found"]:
-
-        response = (
-            f"I could not find any exception information "
-            f"for shipment {awb_number}."
-        )
+    if not exception_data:
 
         return {
             **state,
-            "agent_response": response,
+            "agent_response":
+                f"I could not find any exception information "
+                f"for shipment {awb_number}.",
         }
 
-    # Step 5: Get exception details
-    exception = result["exception"]
+    # -----------------------------
+    # Ask LLM
+    # -----------------------------
 
-    # Step 6: Create final response
-    response = (
-        f"Shipment {awb_number} is currently delayed.\n"
-        f"Exception Type: {exception['exception_type']}\n"
-        f"Reason: {exception['reason']}\n"
-        f"Delay Duration: {exception['delay_duration']}\n"
-        f"Recommended Action: {exception['recommended_action']}"
+    prompt = exception_prompt.invoke(
+        {
+            "user_input": user_input,
+            "exception_data": exception_data,
+        }
+    )
+
+    response = llm.invoke(
+        prompt
     )
 
     return {
         **state,
-        "agent_response": response,
+        "agent_response": response.content,
     }

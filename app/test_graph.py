@@ -19,12 +19,16 @@ def run_test(user_input: str):
     print("\n" + "=" * 60)
     print("USER")
     print("=" * 60)
-
     print(user_input)
 
     print("\n" + "=" * 60)
     print("FINAL STATE")
     print("=" * 60)
+
+    print(
+        f"AWB            : "
+        f"{final_state.get('awb_number')}"
+    )
 
     print(
         f"Intent         : "
@@ -45,10 +49,15 @@ def run_test(user_input: str):
 if __name__ == "__main__":
 
     test_questions = [
+
         "Where is AWB123?",
-        "Why is AWB123 delayed?",
-        "Send a message to the customer about the delay",
+
+        "Why is AWB456 delayed?",
+
+        "Send a message to the customer about AWB456.",
+
         "What is the weather today?",
+
     ]
 
     for question in test_questions:

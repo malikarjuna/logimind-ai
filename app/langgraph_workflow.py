@@ -4,6 +4,9 @@ from langgraph.graph import StateGraph, START, END
 
 from app.state import LogisticsState
 
+from app.nodes.preprocessor import preprocessor
+from app.nodes.context_loader import context_loader
+
 from app.supervisor import supervisor
 
 from app.agents.shipment_agent import shipment_agent
@@ -11,9 +14,9 @@ from app.agents.exception_agent import exception_agent
 from app.agents.customer_agent import customer_agent
 
 
-# ==================================================
-# 1. ROUTING FUNCTION
-# ==================================================
+# --------------------------------------------------
+# ROUTING FUNCTION
+# --------------------------------------------------
 
 def route_to_agent(
     state: LogisticsState,
@@ -24,25 +27,23 @@ def route_to_agent(
     "unknown",
 ]:
 
-    selected_agent = state.get(
-        "selected_agent"
-    )
+    selected_agent = state.get("selected_agent")
 
     if selected_agent == "shipment_agent":
         return "shipment_agent"
 
-    if selected_agent == "exception_agent":
+    elif selected_agent == "exception_agent":
         return "exception_agent"
 
-    if selected_agent == "customer_agent":
+    elif selected_agent == "customer_agent":
         return "customer_agent"
 
     return "unknown"
 
 
-# ==================================================
-# 2. UNKNOWN AGENT
-# ==================================================
+# --------------------------------------------------
+# UNKNOWN NODE
+# --------------------------------------------------
 
 def unknown_agent(
     state: LogisticsState,
@@ -58,20 +59,27 @@ def unknown_agent(
     }
 
 
-# ==================================================
-# 3. BUILD GRAPH
-# ==================================================
+# --------------------------------------------------
+# BUILD GRAPH
+# --------------------------------------------------
 
 def build_logistics_graph():
 
-    workflow = StateGraph(
-        LogisticsState
+    workflow = StateGraph(LogisticsState)
+
+    # ----------------------------------------------
+    # Add Nodes
+    # ----------------------------------------------
+
+    workflow.add_node(
+        "preprocessor",
+        preprocessor,
     )
 
-
-    # ----------------------------------------------
-    # ADD NODES
-    # ----------------------------------------------
+    workflow.add_node(
+        "context_loader",
+        context_loader,
+    )
 
     workflow.add_node(
         "supervisor",
@@ -98,19 +106,27 @@ def build_logistics_graph():
         unknown_agent,
     )
 
-
     # ----------------------------------------------
-    # START
+    # Start
     # ----------------------------------------------
 
     workflow.add_edge(
         START,
+        "preprocessor",
+    )
+
+    workflow.add_edge(
+        "preprocessor",
+        "context_loader",
+    )
+
+    workflow.add_edge(
+        "context_loader",
         "supervisor",
     )
 
-
     # ----------------------------------------------
-    # SUPERVISOR → AGENT
+    # Supervisor Routing
     # ----------------------------------------------
 
     workflow.add_conditional_edges(
@@ -124,9 +140,8 @@ def build_logistics_graph():
         },
     )
 
-
     # ----------------------------------------------
-    # AGENTS → END
+    # End
     # ----------------------------------------------
 
     workflow.add_edge(
@@ -148,10 +163,5 @@ def build_logistics_graph():
         "unknown",
         END,
     )
-
-
-    # ----------------------------------------------
-    # COMPILE GRAPH
-    # ----------------------------------------------
 
     return workflow.compile()
