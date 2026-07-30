@@ -1,9 +1,9 @@
 from app.langgraph_workflow import build_logistics_graph
+
 from app.state import LogisticsState
 
 
-# Build the LangGraph workflow
-logistics_graph = build_logistics_graph()
+graph = build_logistics_graph()
 
 
 def run_test(user_input: str):
@@ -12,7 +12,7 @@ def run_test(user_input: str):
         "user_input": user_input
     }
 
-    final_state = logistics_graph.invoke(
+    final_state = graph.invoke(
         initial_state
     )
 
@@ -31,24 +31,68 @@ def run_test(user_input: str):
     )
 
     print(
-        f"Intent         : "
-        f"{final_state.get('intent')}"
+        f"Plan           : "
+        f"{final_state.get('plan')}"
     )
 
-    print(
-        f"Selected Agent : "
-        f"{final_state.get('selected_agent')}"
-    )
+    print()
 
     print(
-        f"Agent Response : "
-        f"{final_state.get('agent_response')}"
+        "Tracking Response"
+    )
+
+    print("-" * 30)
+
+    print(
+        final_state.get(
+            "tracking_response"
+        )
+    )
+
+    print()
+
+    print(
+        "Exception Response"
+    )
+
+    print("-" * 30)
+
+    print(
+        final_state.get(
+            "exception_response"
+        )
+    )
+
+    print()
+
+    print(
+        "Customer Response"
+    )
+
+    print("-" * 30)
+
+    print(
+        final_state.get(
+            "customer_response"
+        )
+    )
+
+    print()
+
+    print("=" * 60)
+    print("FINAL RESPONSE")
+    print("=" * 60)
+
+    print(
+        final_state.get(
+            "final_response"
+        )
     )
 
 
 if __name__ == "__main__":
 
-    test_questions = [
+    questions = [
 
         "Where is AWB123?",
 
@@ -56,10 +100,12 @@ if __name__ == "__main__":
 
         "Send a message to the customer about AWB456.",
 
+        "Track AWB456, investigate delay and notify customer.",
+
         "What is the weather today?",
 
     ]
 
-    for question in test_questions:
+    for q in questions:
 
-        run_test(question)
+        run_test(q)
