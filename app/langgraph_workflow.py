@@ -8,6 +8,8 @@ from app.nodes.context_loader import context_loader
 from app.nodes.planner import planner_node
 from app.nodes.execution_engine import execution_engine
 from app.nodes.response_builder import response_builder
+from app.nodes.memory_writer import memory_writer
+from app.nodes.conversation_context import conversation_context
 
 
 def build_logistics_graph():
@@ -44,8 +46,18 @@ def build_logistics_graph():
         response_builder,
     )
 
+    workflow.add_node(
+        "memory_writer",
+        memory_writer,
+    )
+
+    workflow.add_node(
+    "conversation_context",
+    conversation_context,
+     )
+
     workflow.set_entry_point(
-        "preprocessor"
+        "preprocessor",
     )
 
     workflow.add_edge(
@@ -59,8 +71,13 @@ def build_logistics_graph():
     )
 
     workflow.add_edge(
-        "context_loader",
-        "planner",
+    "context_loader",
+    "conversation_context",
+     )
+
+    workflow.add_edge(
+    "conversation_context",
+    "planner",
     )
 
     workflow.add_edge(
@@ -75,6 +92,11 @@ def build_logistics_graph():
 
     workflow.add_edge(
         "response_builder",
+        "memory_writer",
+    )
+
+    workflow.add_edge(
+        "memory_writer",
         END,
     )
 

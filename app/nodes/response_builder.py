@@ -7,65 +7,69 @@ def response_builder(
 
     print(">>> RESPONSE BUILDER EXECUTED <<<")
 
-    # -------------------------
-    # Fallback
-    # -------------------------
-    if state.get("fallback_response"):
+    parts = []
 
-        state["final_response"] = state["fallback_response"]
-        return state
-
-    # -------------------------
-    # Customer email
-    # -------------------------
-    if state.get("customer_response"):
-
-        state["final_response"] = state["customer_response"]
-        return state
-
-    # -------------------------
-    # Tracking + Exception
-    # -------------------------
-    if (
-        state.get("tracking_response")
-        and state.get("exception_response")
-    ):
-
-        state["final_response"] = (
-            state["tracking_response"]
-            + "\n\n"
-            + state["exception_response"]
-        )
-
-        return state
-
-    # -------------------------
-    # Tracking only
-    # -------------------------
+    # -----------------------------------------
+    # Shipment Status
+    # -----------------------------------------
     if state.get("tracking_response"):
 
-        state["final_response"] = (
-            state["tracking_response"]
+        parts.append(
+
+            "Shipment Status\n"
+            "----------------\n"
+            + state["tracking_response"]
+
         )
 
-        return state
-
-    # -------------------------
-    # Exception only
-    # -------------------------
+    # -----------------------------------------
+    # Delay Investigation
+    # -----------------------------------------
     if state.get("exception_response"):
 
-        state["final_response"] = (
-            state["exception_response"]
+        parts.append(
+
+            "Delay Investigation\n"
+            "-------------------\n"
+            + state["exception_response"]
+
         )
 
-        return state
+    # -----------------------------------------
+    # Customer Communication
+    # -----------------------------------------
+    if state.get("customer_response"):
 
-    # -------------------------
-    # Nothing found
-    # -------------------------
-    state["final_response"] = (
-        "No response could be generated."
-    )
+        parts.append(
+
+            "Customer Communication\n"
+            "----------------------\n"
+            + state["customer_response"]
+
+        )
+
+    # -----------------------------------------
+    # General / Fallback Response
+    # -----------------------------------------
+    if state.get("fallback_response"):
+
+        parts.append(
+
+            state["fallback_response"]
+
+        )
+
+    # -----------------------------------------
+    # Nothing to return
+    # -----------------------------------------
+    if not parts:
+
+        parts.append(
+
+            "No response could be generated."
+
+        )
+
+    state["final_response"] = "\n\n".join(parts)
 
     return state

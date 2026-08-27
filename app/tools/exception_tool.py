@@ -1,25 +1,20 @@
-EXCEPTION_DATA = {
+EXCEPTIONS = {
+
     "AWB456": {
-        "exception_type": "Sorting Delay",
-        "reason": "Shipment is held at the Bangalore hub due to a sorting delay.",
-        "delay_duration": "18 hours",
-        "recommended_action": "Priority sorting and shipment status update."
+
+        "type": "Sorting Delay",
+
+        "reason": "Shipment is held at Bangalore hub.",
+
+        "delay": "18 hours",
+
+        "recommendation": "Priority sorting",
+
     }
+
 }
 
 
-def investigate_exception(awb_number: str):
+def get_exception(awb: str):
 
-    exception = EXCEPTION_DATA.get(awb_number)
-
-    if not exception:
-        return {
-            "found": False,
-            "awb_number": awb_number,
-        }
-
-    return {
-        "found": True,
-        "awb_number": awb_number,
-        "exception": exception,
-    }
+    return EXCEPTIONS.get(awb)

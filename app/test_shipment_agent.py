@@ -1,32 +1,30 @@
 from app.agents.shipment_agent import shipment_agent
 
 
-def test(question):
+def test(awb):
 
     state = {
-        "user_input": question
+        "awb_number": awb
     }
 
     result = shipment_agent(state)
 
     print("\n" + "=" * 60)
-    print("USER QUESTION")
+    print("AWB")
     print("=" * 60)
 
-    print(question)
+    print(awb)
 
-    print("\nAGENT RESPONSE")
+    print("\nTRACKING RESPONSE")
     print("=" * 60)
 
-    print(result["agent_response"])
+    print(result["tracking_response"])
 
 
 if __name__ == "__main__":
 
-    test("Where is AWB123?")
+    test("AWB123")
 
-    test("Where is AWB456?")
+    test("AWB456")
 
-    test("Where is AWB999?")
-
-    test("Where is my parcel?")
+    test("AWB999")

@@ -1,9 +1,5 @@
 from app.state import LogisticsState
-
-from app.agents.shipment_agent import shipment_agent
-from app.agents.exception_agent import exception_agent
-from app.agents.customer_agent import customer_agent
-from app.agents.fallback_agent import fallback_agent
+from app.registry import AGENT_REGISTRY
 
 
 def execution_engine(
@@ -16,48 +12,14 @@ def execution_engine(
 
     for task in plan:
 
-        # -----------------------------------------
-        # Shipment Tracking
-        # -----------------------------------------
-        if task == "track_shipment":
+        agent = AGENT_REGISTRY.get(task)
 
-            result = shipment_agent(current_state)
+        if agent is None:
 
-            current_state["tracking_response"] = result.get(
-                "agent_response"
-            )
+            print(f"\nUnknown task: {task}")
 
-        # -----------------------------------------
-        # Shipment Exception
-        # -----------------------------------------
-        elif task == "investigate_exception":
+            continue
 
-            result = exception_agent(current_state)
-
-            current_state["exception_response"] = result.get(
-                "agent_response"
-            )
-
-        # -----------------------------------------
-        # Customer Communication
-        # -----------------------------------------
-        elif task == "notify_customer":
-
-            result = customer_agent(current_state)
-
-            current_state["customer_response"] = result.get(
-                "agent_response"
-            )
-
-        # -----------------------------------------
-        # Fallback Agent
-        # -----------------------------------------
-        elif task == "general_request":
-
-            result = fallback_agent(current_state)
-
-            current_state["fallback_response"] = result.get(
-                "fallback_response"
-            )
+        current_state = agent(current_state)
 
     return current_state

@@ -8,5 +8,7 @@ memory backend.
 
 MEMORY = {
     "last_awb": None,
-    "history": [],
+    "last_intent": None,
+    "last_plan": None,
+    "conversation": []
 }

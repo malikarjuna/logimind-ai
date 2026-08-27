@@ -22,12 +22,26 @@ for question in questions:
         "user_input": question
     }
 
-    # Simulate workflow
+    # Step 1: Extract AWB
     state = preprocessor(state)
+
+    # Step 2: Load context
     state = context_loader(state)
+
+    # Step 3: Run Exception Agent
     state = exception_agent(state)
 
     print("\n" + "=" * 60)
-    print("AGENT RESPONSE")
+    print("AWB")
     print("=" * 60)
-    print(state["agent_response"])
+    print(state.get("awb_number"))
+
+    print("\n" + "=" * 60)
+    print("EXCEPTION RESPONSE")
+    print("=" * 60)
+    print(
+        state.get(
+            "exception_response",
+            "No exception response generated."
+        )
+    )
